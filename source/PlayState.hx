@@ -1916,7 +1916,7 @@ class PlayState extends MusicBeatState
 
 		super.update(elapsed);
 
-		scoreTxt.text = "Score:" + songScore;
+		scoreTxt.text = "Score:" + FlxStringUtil.formatMoney(songScore, false);
 
 		if (controls.PAUSE && startedCountdown && canPause)
 		{
@@ -2196,6 +2196,33 @@ class PlayState extends MusicBeatState
 
 					if (SONG.needsVoices)
 						vocals.volume = 1;
+
+					if (!daNote.isSustainNote)
+					{
+						var noteSplash:NoteSplash = grpNoteSplashes.recycle(NoteSplash);
+						noteSplash.setupNoteSplash(daNote.x, daNote.y, daNote.noteData);
+						grpNoteSplashes.add(noteSplash);
+					}
+
+					strumLineNotes.forEach(function(spr:FlxSprite)
+					{
+						if (Math.abs(daNote.noteData) == spr.ID)
+						{
+							spr.animation.play('confirm', true);
+							spr.centerOffsets();
+							spr.offset.x -= 13;
+							spr.offset.y -= 13;
+
+							spr.animation.onFinish.addOnce((animName:String) -> 
+							{
+								if (spr.animation.curAnim.name == 'confirm')
+								{
+									spr.animation.play('static');
+									spr.centerOffsets();
+								}
+							});
+						}
+					});
 
 					daNote.kill();
 					notes.remove(daNote, true);
