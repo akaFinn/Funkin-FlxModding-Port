@@ -5,16 +5,15 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 #if cpp
-import polymod.Polymod;
+import flixel.system.FlxModding;
+import flixel.system.FlxBaseModpack;
+import flixel.system.FlxBaseMetadataFormat;
 import sys.FileSystem;
 #end
 
 class ModMenu extends ui.OptionsState.Page
 {
 	var grpMods:FlxTypedGroup<ModMenuItem>;
-	var enabledMods:Array<String> = [];
-	var modFolders:Array<String> = [];
-
 	var curSelected:Int = 0;
 
 	public function new():Void
@@ -40,7 +39,7 @@ class ModMenu extends ui.OptionsState.Page
 			selections(1);
 
 		if (FlxG.keys.justPressed.SPACE)
-			grpMods.members[curSelected].modEnabled = !grpMods.members[curSelected].modEnabled;
+			grpMods.members[curSelected].modpack.active = !grpMods.members[curSelected].modpack.active;
 
 		if (FlxG.keys.justPressed.I && curSelected != 0)
 		{
@@ -65,10 +64,10 @@ class ModMenu extends ui.OptionsState.Page
 	{
 		curSelected += change;
 
-		if (curSelected >= modFolders.length)
+		if (curSelected >= FlxModding.modpacks.members.length)
 			curSelected = 0;
 		if (curSelected < 0)
-			curSelected = modFolders.length - 1;
+			curSelected = FlxModding.modpacks.members.length - 1;
 
 		for (txt in 0...grpMods.length)
 		{
@@ -83,7 +82,7 @@ class ModMenu extends ui.OptionsState.Page
 		organizeByY();
 	}
 
-	inline static var MOD_PATH = "./mods";
+	inline static var MOD_PATH = "mods";
 	private function refreshModList():Void
 	{
 		while (grpMods.members.length > 0)
@@ -92,33 +91,11 @@ class ModMenu extends ui.OptionsState.Page
 		}
 
 		#if desktop
-		var modList = [];
-		modFolders = [];
-		
-		trace("mods path:" + FileSystem.absolutePath(MOD_PATH));
-		if (!FileSystem.exists(MOD_PATH))
-		{
-			FlxG.log.warn("missing mods folder, expected: " + FileSystem.absolutePath(MOD_PATH));
-			return;
-		}
-		
-		for (file in FileSystem.readDirectory(MOD_PATH))
-		{
-			if (FileSystem.isDirectory(MOD_PATH + file))
-				modFolders.push(file);
-		}
-
-		enabledMods = [];
-
-		modList = Polymod.scan(MOD_PATH);
-
-		trace(modList);
-
 		var loopNum:Int = 0;
-		for (i in modFolders)
+		for (modpack in FlxModding.modpacks.members)
 		{
-			var txt:ModMenuItem = new ModMenuItem(0, 10 + (40 * loopNum), 0, i, 32);
-			txt.text = i;
+			@:privateAccess
+			var txt:ModMenuItem = new ModMenuItem(0, 10 + (40 * loopNum), 0, modpack, 32);
 			grpMods.add(txt);
 
 			loopNum++;
@@ -137,17 +114,19 @@ class ModMenu extends ui.OptionsState.Page
 
 class ModMenuItem extends FlxText
 {
-	public var modEnabled:Bool = false;
-	public var daMod:String;
+	public var modpack:FlxBaseModpack<FlxBaseMetadataFormat>;
 
-	public function new(x:Float, y:Float, w:Float, str:String, size:Int)
+	public function new(x:Float, y:Float, w:Float, modpack:FlxBaseModpack<FlxBaseMetadataFormat>, size:Int)
 	{
-		super(x, y, w, str, size);
+		this.modpack = modpack;
+
+		@:privateAccess
+		super(x, y, w, modpack.file, size);
 	}
 
 	override function update(elapsed:Float)
 	{
-		if (modEnabled)
+		if (modpack.active)
 			alpha = 1;
 		else
 			alpha = 0.5;

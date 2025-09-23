@@ -558,7 +558,7 @@ class Character extends FlxSprite
 
 	override function update(elapsed:Float)
 	{
-		if (!curCharacter.startsWith('bf'))
+		if (!curCharacter.startsWith('bf') && animation.curAnim != null)
 		{
 			if (animation.curAnim.name.startsWith('sing'))
 			{
@@ -576,7 +576,7 @@ class Character extends FlxSprite
 			}
 		}
 
-		if (curCharacter.endsWith('-car'))
+		if (curCharacter.endsWith('-car') && animation.curAnim != null)
 		{
 			// looping hair anims after idle finished
 			if (!animation.curAnim.name.startsWith('sing') && animation.curAnim.finished)
@@ -586,11 +586,11 @@ class Character extends FlxSprite
 		switch (curCharacter)
 		{
 			case 'gf':
-				if (animation.curAnim.name == 'hairFall' && animation.curAnim.finished)
+				if (animation.curAnim != null && animation.curAnim.name == 'hairFall' && animation.curAnim.finished)
 					playAnim('danceRight');
 			case "pico-speaker":
 				// for pico??
-				if (animationNotes.length > 0)
+				if (animation.curAnim != null && animationNotes.length > 0)
 				{
 					if (Conductor.songPosition > animationNotes[0][0])
 					{
@@ -608,7 +608,7 @@ class Character extends FlxSprite
 					}
 				}
 
-				if (animation.curAnim.finished)
+				if (animation.curAnim != null && animation.curAnim.finished)
 				{
 					playAnim(animation.curAnim.name, false, false, animation.curAnim.numFrames - 3);
 				}
@@ -624,7 +624,7 @@ class Character extends FlxSprite
 	 */
 	public function dance()
 	{
-		if (!debugMode)
+		if (!debugMode && animation.curAnim != null)
 		{
 			switch (curCharacter)
 			{
